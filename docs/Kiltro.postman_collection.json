@@ -1,0 +1,992 @@
+{
+  "info": {
+    "name": "Kiltro API - EP3 (14 casos)",
+    "description": "Prueba los 3 microservicios de Kiltro. Requisitos: MySQL y los tres microservicios encendidos (8081, 8082, 8083) con los datos iniciales cargados. Ejecutar con el Collection Runner, en orden: cada prueba usa variables que guardan las anteriores. Los 14 casos están numerados 01 a 14.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "usuariosUrl",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "productosUrl",
+      "value": "http://localhost:8082"
+    },
+    {
+      "key": "ventasUrl",
+      "value": "http://localhost:8083"
+    }
+  ],
+  "item": [
+    {
+      "name": "1 · Autenticación",
+      "item": [
+        {
+          "name": "01 · Login correcto → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"01 · Status 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Trae accessToken y refreshToken\", () => {",
+                  "    pm.expect(j.accessToken).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(j.refreshToken).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.test(\"El access token dura 900 segundos (15 minutos)\", () => pm.expect(j.expiraEnSegundos).to.eql(900));",
+                  "pm.test(\"El usuario es ADMIN y la respuesta no trae contraseña\", () => {",
+                  "    pm.expect(j.usuario.rol).to.eql(\"ADMIN\");",
+                  "    pm.expect(j.usuario).to.not.have.property(\"password\");",
+                  "});",
+                  "pm.collectionVariables.set(\"tokenAdmin\", j.accessToken);",
+                  "pm.collectionVariables.set(\"refreshAdmin\", j.refreshToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{usuariosUrl}}/api/v1/auth/login",
+              "host": [
+                "{{usuariosUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"javier@gmail.com\",\n  \"password\": \"admin1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Inicia sesión como ADMIN y guarda los tokens en variables de la colección."
+          }
+        },
+        {
+          "name": "01b · (preparación) Login vendedor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Preparación · login vendedor 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"El rol es VENDEDOR\", () => pm.expect(j.usuario.rol).to.eql(\"VENDEDOR\"));",
+                  "pm.collectionVariables.set(\"tokenVendedor\", j.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{usuariosUrl}}/api/v1/auth/login",
+              "host": [
+                "{{usuariosUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"camila@gmail.com\",\n  \"password\": \"vende1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "01c · (preparación) Login cliente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Preparación · login cliente 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"El rol es CLIENTE\", () => pm.expect(j.usuario.rol).to.eql(\"CLIENTE\"));",
+                  "pm.collectionVariables.set(\"tokenCliente\", j.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{usuariosUrl}}/api/v1/auth/login",
+              "host": [
+                "{{usuariosUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"pedro@gmail.com\",\n  \"password\": \"cliente1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "02 · Login con contraseña incorrecta → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"02 · Status 401 con contraseña incorrecta\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"El mensaje no revela si falló el correo o la contraseña\", () => pm.expect(pm.response.json().mensaje).to.eql(\"Correo o contraseña incorrectos\"));",
+                  "pm.test(\"No entrega tokens\", () => pm.expect(pm.response.json()).to.not.have.property(\"accessToken\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{usuariosUrl}}/api/v1/auth/login",
+              "host": [
+                "{{usuariosUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"javier@gmail.com\",\n  \"password\": \"incorrecta\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 · Productos y permisos",
+      "item": [
+        {
+          "name": "03 · Listar productos sin token → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"03 · Status 200 sin enviar token\", () => pm.response.to.have.status(200));",
+                  "const productos = pm.response.json();",
+                  "pm.test(\"El catálogo trae productos\", () => pm.expect(productos).to.be.an(\"array\").that.is.not.empty);",
+                  "const p = productos.find(x => x.stock >= 5);",
+                  "pm.test(\"Hay un producto con stock >= 5 para las pruebas de compra\", () => pm.expect(p, \"ningún producto con stock >= 5\").to.exist);",
+                  "if (p) {",
+                  "    pm.collectionVariables.set(\"productoId\", p.id);",
+                  "    pm.collectionVariables.set(\"stockAntes\", p.stock);",
+                  "    pm.collectionVariables.set(\"precioFinal\", p.precioFinal);",
+                  "    pm.collectionVariables.set(\"categoriaId\", p.categoriaId);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{productosUrl}}/api/v1/productos",
+              "host": [
+                "{{productosUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "productos"
+              ]
+            },
+            "description": "Catálogo público. Además guarda un producto con stock suficiente para las pruebas de compra."
+          }
+        },
+        {
+          "name": "04 · Crear producto sin token → 401",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const codigo = \"POS-\" + Date.now().toString().slice(-8);",
+                  "pm.collectionVariables.set(\"codigoNuevo\", codigo);",
+                  "pm.collectionVariables.set(\"codigoNuevoMin\", codigo.toLowerCase());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"04 · Status 401 sin token\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"El error viene en el formato JSON de la API\", () => {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.status).to.eql(401);",
+                  "    pm.expect(j.mensaje).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{productosUrl}}/api/v1/productos",
+              "host": [
+                "{{productosUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "productos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"{{codigoNuevo}}\",\n  \"nombre\": \"Producto de prueba Postman\",\n  \"descripcion\": \"Creado por la colección de Postman\",\n  \"precio\": 5990,\n  \"descuento\": 10,\n  \"stock\": 8,\n  \"stockCritico\": 2,\n  \"categoriaId\": {{categoriaId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "05 · Crear producto con cliente → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"05 · Status 403 con rol CLIENTE\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"El mensaje indica falta de permisos\", () => pm.expect(pm.response.json().mensaje).to.include(\"permisos\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{productosUrl}}/api/v1/productos",
+              "host": [
+                "{{productosUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "productos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"{{codigoNuevo}}\",\n  \"nombre\": \"Producto de prueba Postman\",\n  \"descripcion\": \"Creado por la colección de Postman\",\n  \"precio\": 5990,\n  \"descuento\": 10,\n  \"stock\": 8,\n  \"stockCritico\": 2,\n  \"categoriaId\": {{categoriaId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "06 · Crear producto con admin → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"06 · Status 201 con rol ADMIN\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"El código se guarda en mayúsculas\", () => pm.expect(j.codigo).to.eql(pm.collectionVariables.get(\"codigoNuevo\")));",
+                  "pm.test(\"Con descuento de 10% queda en oferta: 5990 → 5391\", () => {",
+                  "    pm.expect(j.oferta).to.eql(true);",
+                  "    pm.expect(j.precioFinal).to.eql(5391);",
+                  "});",
+                  "pm.collectionVariables.set(\"productoNuevoId\", j.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{productosUrl}}/api/v1/productos",
+              "host": [
+                "{{productosUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "productos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"{{codigoNuevoMin}}\",\n  \"nombre\": \"Producto de prueba Postman\",\n  \"descripcion\": \"Creado por la colección de Postman\",\n  \"precio\": 5990,\n  \"descuento\": 10,\n  \"stock\": 8,\n  \"stockCritico\": 2,\n  \"categoriaId\": {{categoriaId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Envía el código en minúsculas: el backend lo guarda en mayúsculas."
+          }
+        },
+        {
+          "name": "07 · Crear producto con código repetido → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"07 · Status 409 por código repetido\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"El código se compara sin distinguir mayúsculas\", () => pm.expect(pm.response.json().mensaje).to.include(\"código\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{productosUrl}}/api/v1/productos",
+              "host": [
+                "{{productosUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "productos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"{{codigoNuevo}}\",\n  \"nombre\": \"Producto de prueba Postman\",\n  \"descripcion\": \"Creado por la colección de Postman\",\n  \"precio\": 5990,\n  \"descuento\": 10,\n  \"stock\": 8,\n  \"stockCritico\": 2,\n  \"categoriaId\": {{categoriaId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "08 · Crear producto sin nombre → 400 con detalle del campo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"08 · Status 400 por faltar el nombre\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Indica el campo con error\", () => {",
+                  "    const j = pm.response.json();",
+                  "    pm.expect(j.errores).to.have.property(\"nombre\");",
+                  "    pm.expect(j.errores.nombre).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{productosUrl}}/api/v1/productos",
+              "host": [
+                "{{productosUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "productos"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"SIN-NOMBRE-1\",\n  \"descripcion\": \"Creado por la colección de Postman\",\n  \"precio\": 5990,\n  \"descuento\": 10,\n  \"stock\": 8,\n  \"stockCritico\": 2,\n  \"categoriaId\": {{categoriaId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "09 · Eliminar producto con vendedor → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"09 · Status 403: el VENDEDOR no puede eliminar productos\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenVendedor}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{productosUrl}}/api/v1/productos/{{productoNuevoId}}",
+              "host": [
+                "{{productosUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "productos",
+                "{{productoNuevoId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3 · Boletas y stock",
+      "item": [
+        {
+          "name": "10 · Listar boletas con vendedor → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"10 · Status 200: el VENDEDOR puede listar boletas\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"La respuesta es una lista\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenVendedor}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{ventasUrl}}/api/v1/boletas",
+              "host": [
+                "{{ventasUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "boletas"
+              ]
+            }
+          }
+        },
+        {
+          "name": "11 · Compra sin stock → 409 y el stock no cambia",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"11 · Status 409 por stock insuficiente\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"El mensaje habla de stock\", () => pm.expect(pm.response.json().mensaje).to.include(\"Stock insuficiente\"));",
+                  "",
+                  "pm.sendRequest({ url: pm.collectionVariables.get('productosUrl') + '/api/v1/productos/' + pm.collectionVariables.get('productoId'), method: 'GET' }, (err, res) => {",
+                  "    pm.test(\"El stock NO cambió (todo o nada)\", () => {",
+                  "        pm.expect(err).to.be.null;",
+                  "        pm.expect(res.json().stock).to.eql(Number(pm.collectionVariables.get(\"stockAntes\")));",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{ventasUrl}}/api/v1/boletas",
+              "host": [
+                "{{ventasUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "boletas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cliente\": { \"nombre\": \"Pedro\", \"apellidos\": \"Pérez\", \"correo\": \"pedro@gmail.com\" },\n  \"direccion\": { \"calle\": \"Los Crisantemos 123\", \"departamento\": \"\", \"region\": \"Región Metropolitana de Santiago\", \"comuna\": \"Ñuñoa\", \"indicaciones\": \"\" },\n  \"items\": [ { \"productoId\": {{productoId}}, \"cantidad\": 99999 } ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "12 · Compra con stock → 201 y el stock baja",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"12 · Status 201 con stock suficiente\", () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"La boleta queda PAGADA y a nombre del usuario del token\", () => {",
+                  "    pm.expect(b.estado).to.eql(\"PAGADA\");",
+                  "    pm.expect(b.usuarioId).to.be.a(\"number\");",
+                  "});",
+                  "pm.test(\"El total lo calcula el backend: 1 × precio final\", () => pm.expect(b.total).to.eql(Number(pm.collectionVariables.get(\"precioFinal\"))));",
+                  "",
+                  "pm.sendRequest({ url: pm.collectionVariables.get('productosUrl') + '/api/v1/productos/' + pm.collectionVariables.get('productoId'), method: 'GET' }, (err, res) => {",
+                  "    pm.test(\"El stock bajó en 1\", () => {",
+                  "        pm.expect(err).to.be.null;",
+                  "        pm.expect(res.json().stock).to.eql(Number(pm.collectionVariables.get(\"stockAntes\")) - 1);",
+                  "        pm.collectionVariables.set(\"stockAntes\", res.json().stock);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{ventasUrl}}/api/v1/boletas",
+              "host": [
+                "{{ventasUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "boletas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cliente\": { \"nombre\": \"Pedro\", \"apellidos\": \"Pérez\", \"correo\": \"pedro@gmail.com\" },\n  \"direccion\": { \"calle\": \"Los Crisantemos 123\", \"departamento\": \"\", \"region\": \"Región Metropolitana de Santiago\", \"comuna\": \"Ñuñoa\", \"indicaciones\": \"\" },\n  \"items\": [ { \"productoId\": {{productoId}}, \"cantidad\": 1 } ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4 · Sesión y tokens",
+      "item": [
+        {
+          "name": "13 · Refresh válido → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"13 · Status 200 con un refresh token válido\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Entrega un par de tokens nuevo\", () => {",
+                  "    pm.expect(j.accessToken).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(j.refreshToken).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.collectionVariables.set(\"tokenAdmin\", j.accessToken);",
+                  "pm.collectionVariables.set(\"refreshAdmin\", j.refreshToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{usuariosUrl}}/api/v1/auth/refresh",
+              "host": [
+                "{{usuariosUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "refresh"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"refreshToken\": \"{{refreshAdmin}}\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "14a · Token alterado → 401",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const partes = pm.collectionVariables.get(\"tokenAdmin\").split(\".\");",
+                  "partes[2] = (partes[2][0] === \"A\" ? \"B\" : \"A\") + partes[2].slice(1);   // se altera la firma",
+                  "pm.collectionVariables.set(\"tokenAlterado\", partes.join(\".\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"14a · Status 401 con un token alterado\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"La API responde en su formato JSON\", () => pm.expect(pm.response.json().mensaje).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAlterado}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{usuariosUrl}}/api/v1/auth/me",
+              "host": [
+                "{{usuariosUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "me"
+              ]
+            },
+            "description": "La firma del token se modifica en el script previo: el servidor la rechaza."
+          }
+        },
+        {
+          "name": "14b · Access token usado como refresh → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"14b · Status 401: un access token no sirve para renovar la sesión\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"El mensaje lo explica\", () => pm.expect(pm.response.json().mensaje).to.include(\"no es un refresh token\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{usuariosUrl}}/api/v1/auth/refresh",
+              "host": [
+                "{{usuariosUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "refresh"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"refreshToken\": \"{{tokenAdmin}}\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5 · Limpieza (no cuenta)",
+      "item": [
+        {
+          "name": "15 · (limpieza) Eliminar el producto creado en la prueba 06",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Limpieza · el producto de prueba se elimina (204)\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{productosUrl}}/api/v1/productos/{{productoNuevoId}}",
+              "host": [
+                "{{productosUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "productos",
+                "{{productoNuevoId}}"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

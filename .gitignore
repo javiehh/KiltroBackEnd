@@ -1,0 +1,12 @@
+# Maven
+target/
+# Secretos (cada microservicio tiene su .env; solo se sube .env.example)
+.env
+# IDE
+.idea/
+*.iml
+.vscode/
+# Sistema
+.DS_Store
+*.log
+HELP.md

@@ -18,14 +18,6 @@ import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.List;
 
-/**
- * Cliente HTTP de ms-productos. Es la ÚNICA clase de ms-ventas que sabe cómo hablar con ese
- * microservicio: si cambia la URL o el formato, solo se toca aquí.
- *
- * <p>Traduce los errores remotos a excepciones propias:
- * 409/404 -> ReglaNegocioException (el cliente corrige su carrito);
- * caído, lento o con error interno -> ServicioNoDisponibleException (HTTP 503).</p>
- */
 @Component
 public class ProductosClient {
 
@@ -34,11 +26,9 @@ public class ProductosClient {
     private static final String ENCABEZADO_CLAVE = "X-Internal-Key";
     private static final String NO_DISPONIBLE = "El servicio de productos no está disponible. Intenta nuevamente en unos minutos";
 
-    /** Lo que se pide descontar o reponer (mismo formato que StockRequest de ms-productos). */
     public record ItemStock(Long productoId, Integer cantidad) {
     }
 
-    /** Lo que ms-productos respondió: nombre y precio vigentes del producto descontado. */
     public record ItemDescontado(Long productoId, String nombre, Integer precioUnitario, Integer cantidad) {
     }
 
@@ -54,7 +44,6 @@ public class ProductosClient {
 
     public ProductosClient(@Value("${app.productos.url}") String urlBase,
                            @Value("${INTERNAL_API_KEY}") String claveInterna) {
-        // Tiempos máximos: sin ellos, un ms-productos "colgado" dejaría pegadas las compras para siempre
         HttpClient http = HttpClient.newBuilder()
                 .version(HttpClient.Version.HTTP_1_1)
                 .connectTimeout(Duration.ofSeconds(2))
@@ -65,7 +54,6 @@ public class ProductosClient {
         this.claveInterna = claveInterna;
     }
 
-    /** Descuenta todo o nada y devuelve nombre y precio de cada producto. */
     public List<ItemDescontado> descontarStock(List<ItemStock> items) {
         try {
             ItemDescontado[] respuesta = restClient.post()
@@ -115,11 +103,9 @@ public class ProductosClient {
                     mensaje = error.mensaje();
                 }
             } catch (RuntimeException ignorado) {
-                // se usa el mensaje genérico
             }
             return new ReglaNegocioException(mensaje);
         }
-        // 400, 401, 403...: el problema es de configuración nuestra (por ejemplo la clave), no del cliente
         log.error("ms-productos rechazó la petición ({}). Revisa INTERNAL_API_KEY y los formatos", status);
         return new ServicioNoDisponibleException(NO_DISPONIBLE);
     }

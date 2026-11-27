@@ -16,7 +16,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/** Tabla PRODUCTO (ms-productos).*/
 @Entity
 @Table(name = "producto")
 @Getter
@@ -42,7 +41,6 @@ public class Producto {
     @Column(nullable = false)
     private Integer precio;
 
-    
     @Builder.Default
     @Column(nullable = false)
     private Integer descuento = 0;
@@ -50,11 +48,9 @@ public class Producto {
     @Column(nullable = false)
     private Integer stock;
 
-    /** producto aparece en el listado de críticos. */
     @Column(name = "stock_critico", nullable = false)
     private Integer stockCritico;
 
-    /** el servicio pone un ícono por defecto. */
     @Embedded
     private Media media;
 
@@ -62,13 +58,10 @@ public class Producto {
     @JoinColumn(name = "categoria_id", nullable = false)
     private Categoria categoria;
 
-    // ---- reglas que dependen solo de los datos del producto  ----
-
     public boolean enOferta() {
         return descuento != null && descuento > 0;
     }
 
-    /** Precio  */
     public int precioFinal() {
         if (!enOferta()) {
             return precio;

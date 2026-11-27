@@ -8,7 +8,6 @@ import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
 
-/** Registro público desde la tienda. NO trae rol: siempre se crea un CLIENTE. */
 public record RegistroRequest(
         @Schema(example = "218765432", description = "Sin puntos ni guion")
         @NotBlank(message = "El RUN es obligatorio")

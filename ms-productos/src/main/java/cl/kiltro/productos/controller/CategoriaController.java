@@ -23,7 +23,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/** El controller solo recibe la petición y responde; las reglas de negocio están en el service. */
 @RestController
 @RequestMapping("/api/v1/categorias")
 @RequiredArgsConstructor

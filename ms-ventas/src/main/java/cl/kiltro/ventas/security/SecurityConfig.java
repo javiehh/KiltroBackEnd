@@ -18,18 +18,6 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
 
-/**
- * QUIÉN puede usar CADA endpoint de ms-ventas. Las reglas se evalúan EN ORDEN y gana la primera
- * que coincide. Lo no listado queda DENEGADO.
- *
- * <ul>
- *   <li>Comprar: público (se permite comprar sin cuenta). Si la persona envía su token, la boleta queda a su nombre.</li>
- *   <li>Mis compras: cualquier usuario con sesión.</li>
- *   <li>Listar todas las boletas: ADMIN y VENDEDOR.</li>
- *   <li>Ver una boleta: con sesión, pero el service comprueba que sea del usuario (o que sea personal de la tienda).</li>
- *   <li>Cambiar estado, historial de un usuario y reportes: solo ADMIN.</li>
- * </ul>
- */
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
@@ -61,7 +49,6 @@ public class SecurityConfig {
         return http.build();
     }
 
-    /** CORS: permite que el frontend React (otro puerto) llame a la API desde el navegador. */
     @Bean
     CorsConfigurationSource corsConfigurationSource(
             @Value("${app.cors.origenes:http://localhost:5173,http://localhost:3000}") String[] origenes) {

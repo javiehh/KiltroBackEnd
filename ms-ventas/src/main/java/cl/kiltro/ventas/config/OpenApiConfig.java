@@ -6,13 +6,6 @@ import io.swagger.v3.oas.annotations.info.Info;
 import io.swagger.v3.oas.annotations.security.SecurityScheme;
 import org.springframework.context.annotation.Configuration;
 
-/**
- * Datos que Swagger muestra en la parte superior de la documentación.
- * Se abre en: http://localhost:8083/swagger-ui.html
- *
- * <p>El botón "Authorize" recibe el accessToken que entrega ms-usuarios en POST /api/v1/auth/login.
- * Sirve el mismo token porque los tres microservicios comparten la clave de firma.</p>
- */
 @Configuration
 @OpenAPIDefinition(info = @Info(
         title = "Kiltro API - ms-ventas",

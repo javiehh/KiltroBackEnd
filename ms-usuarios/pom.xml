@@ -21,7 +21,6 @@
     </properties>
 
     <dependencies>
-        <!-- ===== Las que vienen de Spring Initializr ===== -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
@@ -59,14 +58,11 @@
             <optional>true</optional>
         </dependency>
 
-        <!-- ===== Agregadas a mano (no aparecen en Initializr) ===== -->
-        <!-- Swagger: la serie 3.2.x está construida sobre Spring Boot 4.1.2 -->
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
             <version>3.2.0</version>
         </dependency>
-        <!-- JWT: crear y validar tokens -->
         <dependency>
             <groupId>io.jsonwebtoken</groupId>
             <artifactId>jjwt-api</artifactId>
@@ -85,7 +81,6 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- ===== Pruebas ===== -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>

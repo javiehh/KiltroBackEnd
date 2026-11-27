@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Reglas que dependen solo de los datos del producto. No necesitan Spring ni base de datos. */
 class ProductoTest {
 
     @Test
@@ -12,7 +11,7 @@ class ProductoTest {
         Producto p = Producto.builder().precio(34990).descuento(15).build();
 
         assertThat(p.enOferta()).isTrue();
-        assertThat(p.precioFinal()).isEqualTo(29742); // 34990 * 0,85 = 29741,5 -> 29742
+        assertThat(p.precioFinal()).isEqualTo(29742);
     }
 
     @Test

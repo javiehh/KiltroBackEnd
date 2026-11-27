@@ -11,7 +11,6 @@ import java.util.List;
 
 public interface DetalleBoletaRepository extends JpaRepository<DetalleBoleta, Long> {
 
-    /** Productos más vendidos sin contar boletas anuladas. Cada fila es [nombre, unidades vendidas]. */
     @Query("""
             SELECT MAX(d.nombreProducto), SUM(d.cantidad)
             FROM DetalleBoleta d

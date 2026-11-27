@@ -2,7 +2,6 @@ package cl.kiltro.ventas.dto;
 
 import java.util.List;
 
-/** Reporte para el dashboard. No considera las boletas anuladas. */
 public record ResumenVentasResponse(
         long cantidadOrdenes,
         long totalVentas,

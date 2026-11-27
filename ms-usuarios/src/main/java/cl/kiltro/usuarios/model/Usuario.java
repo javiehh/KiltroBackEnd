@@ -16,9 +16,6 @@ import lombok.Setter;
 
 import java.time.LocalDate;
 
-/**
- * Tabla USUARIO (ms-usuarios).
- */
 @Entity
 @Table(name = "usuario")
 @Getter
@@ -32,7 +29,6 @@ public class Usuario {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /** RUN sin puntos ni guion y con la K en mayúscula (7 a 9 caracteres) */
     @Column(nullable = false, unique = true, length = 9)
     private String run;
 
@@ -42,7 +38,6 @@ public class Usuario {
     @Column(nullable = false, length = 100)
     private String apellidos;
 
-    /** El nombre de usuario para iniciar sesión. */
     @Column(nullable = false, unique = true, length = 100)
     private String correo;
 
@@ -59,7 +54,6 @@ public class Usuario {
     @Column(length = 100)
     private String comuna;
 
-    /** Completa el checkout automáticamente. */
     @Column(length = 300)
     private String direccion;
 

@@ -2,7 +2,6 @@ package cl.kiltro.productos.dto;
 
 import cl.kiltro.productos.model.Producto;
 
-/** Lo que la API DEVUELVE de un producto. Incluye los valores calculados que el frontend necesita mostrar. */
 public record ProductoResponse(
         Long id,
         String codigo,
@@ -19,7 +18,6 @@ public record ProductoResponse(
         Long categoriaId,
         String categoriaNombre
 ) {
-    /** Debe llamarse dentro de una transacción: lee la categoría (relación LAZY). */
     public static ProductoResponse from(Producto p) {
         return new ProductoResponse(
                 p.getId(), p.getCodigo(), p.getNombre(), p.getDescripcion(),

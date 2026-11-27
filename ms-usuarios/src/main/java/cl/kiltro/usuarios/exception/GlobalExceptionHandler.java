@@ -17,23 +17,16 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Convierte las excepciones en respuestas JSON (ApiError) con el código HTTP correcto.
- * Así los services solo lanzan excepciones con un mensaje claro y no se ocupan de HTTP.
- * Nunca se devuelve SQL, nombres de tablas ni trazas de Java al cliente.
- */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    /** Dato que no cumple el formato exigido (RUN inválido, correo de otro dominio, contraseña muy corta...). */
     @ExceptionHandler(DatosInvalidosException.class)
     public ResponseEntity<ApiError> datosInvalidos(DatosInvalidosException ex) {
         return responder(HttpStatus.BAD_REQUEST, ex.getMessage(), null);
     }
 
-    /** Correo o contraseña incorrectos, o token de renovación inválido. */
     @ExceptionHandler(NoAutenticadoException.class)
     public ResponseEntity<ApiError> noAutenticado(NoAutenticadoException ex) {
         return responder(HttpStatus.UNAUTHORIZED, ex.getMessage(), null);
@@ -49,14 +42,12 @@ public class GlobalExceptionHandler {
         return responder(HttpStatus.CONFLICT, ex.getMessage(), null);
     }
 
-    /** Respaldo: si dos peticiones simultáneas intentan guardar el mismo código, MySQL rechaza la segunda. */
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiError> integridad(DataIntegrityViolationException ex) {
         log.warn("Violación de integridad de datos", ex);
         return responder(HttpStatus.CONFLICT, "Los datos entran en conflicto con registros existentes", null);
     }
 
-    /** Falla de @Valid en un @RequestBody: devuelve el error de cada campo. */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiError> validacion(MethodArgumentNotValidException ex) {
         Map<String, String> errores = new LinkedHashMap<>();
@@ -85,7 +76,6 @@ public class GlobalExceptionHandler {
         return responder(HttpStatus.METHOD_NOT_ALLOWED, "Método HTTP no permitido en esta ruta", null);
     }
 
-    /** Cualquier otro error: se registra en el log y NO se exponen detalles internos al cliente. */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> inesperado(Exception ex) {
         log.error("Error no controlado", ex);

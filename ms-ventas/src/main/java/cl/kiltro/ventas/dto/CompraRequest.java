@@ -11,10 +11,6 @@ import jakarta.validation.constraints.Size;
 
 import java.util.List;
 
-/**
- * Lo que el frontend envía al comprar. Fíjate que NO hay precios ni total:
- * solo productoId y cantidad. El precio lo pone el backend, así nadie puede comprar a $1 editando la petición.
- */
 public record CompraRequest(
         @Valid @NotNull(message = "Los datos del cliente son obligatorios") Cliente cliente,
         @Valid @NotNull(message = "La dirección es obligatoria") Direccion direccion,

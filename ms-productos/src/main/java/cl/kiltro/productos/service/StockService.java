@@ -15,12 +15,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-/**
- * Operaciones de stock que usa ms-ventas.
- *
- * <p>Descontar es TODO O NADA: es una sola transacción, así que si el tercer producto no tiene
- * stock se deshace también el descuento de los dos primeros.</p>
- */
 @Service
 @RequiredArgsConstructor
 public class StockService {
@@ -45,17 +39,12 @@ public class StockService {
         return descontados;
     }
 
-    /** Devuelve stock (boleta anulada o compra que no se pudo guardar). Un producto ya eliminado se ignora. */
     @Transactional
     public void reponer(List<StockItemRequest> items) {
         agrupar(items).forEach((id, cantidad) ->
                 productoRepo.buscarParaActualizar(id).ifPresent(p -> p.setStock(p.getStock() + cantidad)));
     }
 
-    /**
-     * Suma las cantidades del mismo producto (por si viene repetido) y los ordena por id.
-     * Bloquear siempre en el mismo orden evita que dos compras se esperen una a la otra (deadlock).
-     */
     private Map<Long, Integer> agrupar(List<StockItemRequest> items) {
         Map<Long, Integer> porProducto = new TreeMap<>();
         items.forEach(i -> porProducto.merge(i.productoId(), i.cantidad(), Integer::sum));

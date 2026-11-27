@@ -11,7 +11,6 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** Prueba la creación y validación de tokens con una clave de prueba. No necesita Spring ni base de datos. */
 class JwtServiceTest {
 
     private static final String SECRETO = "0123456789abcdef0123456789abcdef0123456789abcdef";
@@ -65,7 +64,6 @@ class JwtServiceTest {
 
     @Test
     void autenticarAcceso_conRefreshToken_noAutentica() {
-        // un refresh token NO sirve para acceder a los recursos
         assertThat(jwt.autenticarAcceso(jwt.generarRefreshToken(admin))).isEmpty();
     }
 
@@ -88,7 +86,6 @@ class JwtServiceTest {
     @Test
     void autenticarAcceso_conFirmaAlterada_noAutentica() {
         String[] partes = jwt.generarAccessToken(admin).split("\\.");
-        // se cambia el primer carácter de la firma: ya no coincide con el contenido
         partes[2] = (partes[2].charAt(0) == 'A' ? "B" : "A") + partes[2].substring(1);
 
         assertThat(jwt.autenticarAcceso(String.join(".", partes))).isEmpty();

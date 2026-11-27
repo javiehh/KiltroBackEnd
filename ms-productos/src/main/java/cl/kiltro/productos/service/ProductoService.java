@@ -16,15 +16,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Reglas de negocio de los productos:
- * - el código es único (PER-001 y per-001 cuentan como el mismo);
- * - la categoría debe existir;
- * - el descuento es un porcentaje de 0 a 90 (se valida en ProductoRequest).
- *
- * No se bloquea eliminar un producto con ventas: ese historial vive en ms-ventas, que
- * guarda una copia del nombre y del precio de cada compra, así que las boletas no se pierden.
- */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -33,7 +24,6 @@ public class ProductoService {
     private final ProductoRepository productoRepo;
     private final CategoriaRepository categoriaRepo;
 
-    /** Catálogo completo, o filtrado por categoría y/o texto (nombre o código). */
     public List<ProductoResponse> listar(Long categoriaId, String texto) {
         String filtro = (texto == null || texto.isBlank()) ? null : texto.trim();
         return productoRepo.buscar(categoriaId, filtro).stream().map(ProductoResponse::from).toList();
@@ -85,7 +75,6 @@ public class ProductoService {
                 });
     }
 
-    /** Pasa los datos validados del request a la entidad, dejándolos normalizados. */
     private void copiar(ProductoRequest req, Producto p) {
         Categoria categoria = categoriaRepo.findById(req.categoriaId())
                 .orElseThrow(() -> new RecursoNoEncontradoException("La categoría " + req.categoriaId() + " no existe"));
@@ -102,10 +91,6 @@ public class ProductoService {
         p.setCategoria(categoria);
     }
 
-    /**
-     * Misma lógica que mediaDesdeFormulario() del frontend:
-     * con URL -> foto; sin URL -> se conserva el ícono que ya tenía; si no tenía, ícono por defecto.
-     */
     private Media resolverMedia(String imagenUrl, String nombre, Media actual) {
         if (imagenUrl != null && !imagenUrl.isBlank()) {
             return Media.builder().tipo("foto").url(imagenUrl.trim()).alt(nombre).build();

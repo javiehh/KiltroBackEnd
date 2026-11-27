@@ -10,7 +10,6 @@ import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Prueba las anotaciones de validación del DTO (lo que @Valid revisa en el controller y responde 400). */
 class ProductoRequestValidationTest {
 
     private static Validator validator;

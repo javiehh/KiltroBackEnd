@@ -34,10 +34,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/**
- * ms-productos y la base de datos son simulados: se prueba solo la lógica de la compra,
- * incluidos los caminos de error (sin stock, servicio caído y fallo al guardar).
- */
 @ExtendWith(MockitoExtension.class)
 class BoletaServiceTest {
 
@@ -77,26 +73,24 @@ class BoletaServiceTest {
         });
     }
 
-    // ------------------------------------------------------------------ compra
-
     @Test
     void crearCompra_usaLosPreciosDeMsProductosYCalculaElTotal() {
         when(productosClient.descontarStock(any())).thenReturn(List.of(
-                new ItemDescontado(1L, "Alimento premium", 29742, 2),   // precio con oferta
+                new ItemDescontado(1L, "Alimento premium", 29742, 2),
                 new ItemDescontado(2L, "Correa + collar", 12500, 1)));
         guardarAsignandoId();
 
         BoletaResponse r = service.crearCompra(
                 compra(new CompraRequest.Item(1L, 2), new CompraRequest.Item(2L, 1)), 5L);
 
-        assertThat(r.total()).isEqualTo(71984); // 2 * 29742 + 12500
+        assertThat(r.total()).isEqualTo(71984);
         assertThat(r.estado()).isEqualTo(EstadoBoleta.PAGADA);
         assertThat(r.codigo()).isEqualTo("ORDER10001");
         assertThat(r.usuarioId()).isEqualTo(5L);
         assertThat(r.items()).hasSize(2);
         assertThat(r.items().get(0).subtotal()).isEqualTo(59484);
-        assertThat(r.cliente().correo()).isEqualTo("pedro@gmail.com"); // normalizado a minúsculas
-        assertThat(r.direccion().departamento()).isNull();             // " " se guarda como null
+        assertThat(r.cliente().correo()).isEqualTo("pedro@gmail.com");
+        assertThat(r.direccion().departamento()).isNull();
     }
 
     @Test
@@ -128,7 +122,7 @@ class BoletaServiceTest {
                 .isInstanceOf(ReglaNegocioException.class)
                 .hasMessageContaining("Stock insuficiente");
         verify(boletaRepo, never()).save(any());
-        verify(productosClient, never()).reponerStock(any()); // no se descontó nada, no hay que devolver nada
+        verify(productosClient, never()).reponerStock(any());
     }
 
     @Test
@@ -151,8 +145,6 @@ class BoletaServiceTest {
         verify(productosClient).reponerStock(pedido.capture());
         assertThat(pedido.getValue()).containsExactly(new ItemStock(1L, 2));
     }
-
-    // ------------------------------------------------------------------ estados
 
     @Test
     void cambiarEstado_aAnulada_devuelveElStockYCambiaElEstado() {
@@ -200,8 +192,6 @@ class BoletaServiceTest {
         verify(productosClient, never()).reponerStock(any());
     }
 
-    // ------------------------------------------------------------------ quién puede ver una boleta
-
     private final UsuarioAutenticado pedro = new UsuarioAutenticado(5L, "pedro@gmail.com", "CLIENTE");
 
     @Test
@@ -223,7 +213,7 @@ class BoletaServiceTest {
     @Test
     void obtener_clienteQueNoEsElDueno_lanzaAccesoDenegado() {
         Boleta b = boletaPagada();
-        b.setUsuarioId(7L); // es de otro cliente
+        b.setUsuarioId(7L);
         when(boletaRepo.findById(1L)).thenReturn(Optional.of(b));
 
         assertThatThrownBy(() -> service.obtener(1L, pedro))
@@ -232,7 +222,7 @@ class BoletaServiceTest {
 
     @Test
     void obtener_boletaDeCompraSinCuenta_unClienteNoLaVe() {
-        Boleta b = boletaPagada(); // usuarioId = null: se compró sin sesión
+        Boleta b = boletaPagada();
         when(boletaRepo.findById(1L)).thenReturn(Optional.of(b));
 
         assertThatThrownBy(() -> service.obtener(1L, pedro))

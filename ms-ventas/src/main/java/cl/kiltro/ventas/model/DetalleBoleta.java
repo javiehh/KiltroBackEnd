@@ -13,9 +13,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/**
- * Tabla DETALLE_BOLETA (ms-ventas): un producto comprado dentro de una boleta.
- */
 @Entity
 @Table(name = "detalle_boleta")
 @Getter
@@ -31,7 +28,6 @@ public class DetalleBoleta {
     @JoinColumn(name = "boleta_id", nullable = false)
     private Boleta boleta;
 
-    /** Id del producto en ms-productos */
     @Column(name = "producto_id", nullable = false)
     private Long productoId;
 

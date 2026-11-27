@@ -26,7 +26,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/** CRUD de usuarios: solo ADMIN (lo exige SecurityConfig). */
 @RestController
 @RequestMapping("/api/v1/usuarios")
 @RequiredArgsConstructor

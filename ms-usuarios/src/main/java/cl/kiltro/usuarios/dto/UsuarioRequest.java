@@ -11,10 +11,6 @@ import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
 
-/**
- * Lo que el ADMIN envía para crear o editar un usuario.
- * El RUN y el correo se validan además en el service (dígito verificador, dominio y unicidad).
- */
 public record UsuarioRequest(
         @Schema(example = "218765432", description = "Sin puntos ni guion. Al editar no se puede cambiar")
         @NotBlank(message = "El RUN es obligatorio")

@@ -18,17 +18,6 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
 
-/**
- * QUIÉN puede usar CADA endpoint de ms-productos. Las reglas se evalúan EN ORDEN y gana la primera
- * que coincide, por eso las específicas (criticos) van antes que las generales. Lo no listado queda DENEGADO.
- *
- * <ul>
- *   <li>Catálogo y categorías: lectura pública (la tienda debe poder mostrarlos sin iniciar sesión).</li>
- *   <li>Crear, editar y eliminar, y stock crítico: solo ADMIN. El VENDEDOR solo mira, como pide la guía.</li>
- *   <li>Stock interno (descontar / reponer): sin JWT, porque lo llama ms-ventas incluso en compras sin
- *       cuenta. Lo protege la clave interna X-Internal-Key que verifica StockController.</li>
- * </ul>
- */
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
@@ -58,7 +47,6 @@ public class SecurityConfig {
         return http.build();
     }
 
-    /** CORS: permite que el frontend React (otro puerto) llame a la API desde el navegador. */
     @Bean
     CorsConfigurationSource corsConfigurationSource(
             @Value("${app.cors.origenes:http://localhost:5173,http://localhost:3000}") String[] origenes) {

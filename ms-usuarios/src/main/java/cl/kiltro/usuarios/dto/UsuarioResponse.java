@@ -5,7 +5,6 @@ import cl.kiltro.usuarios.model.Usuario;
 
 import java.time.LocalDate;
 
-/** Datos del usuario que la API devuelve. NUNCA incluye la contraseña ni su hash. */
 public record UsuarioResponse(
         Long id,
         String run,

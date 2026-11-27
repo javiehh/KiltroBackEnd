@@ -12,10 +12,6 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Datos iniciales: las mismas categorías y productos del frontend (src/data/seed.js).
- * Se ejecuta al iniciar y SOLO si no hay categorías ni productos, así no pisa lo que ya existe.
- */
 @Component
 @RequiredArgsConstructor
 public class DataLoader implements CommandLineRunner {

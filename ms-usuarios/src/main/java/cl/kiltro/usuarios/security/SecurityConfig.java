@@ -18,13 +18,6 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
 
-/**
- * QUIÉN puede usar CADA endpoint de ms-usuarios. Las reglas se evalúan EN ORDEN y gana la primera
- * que coincide, por eso las específicas van antes. Lo que no aparece aquí queda DENEGADO.
- *
- * ADMIN = acceso total · VENDEDOR = solo ver productos y boletas · CLIENTE = solo la tienda.
- * (En este microservicio solo el ADMIN administra usuarios; los demás usan su propio perfil.)
- */
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
@@ -36,10 +29,8 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                // API sin cookies de sesión: el ataque CSRF no aplica
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
-                // sin sesión en el servidor: cada petición se autentica con su token
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/error").permitAll()
@@ -54,7 +45,6 @@ public class SecurityConfig {
         return http.build();
     }
 
-    /** CORS: permite que el frontend React (otro puerto) llame a la API desde el navegador. */
     @Bean
     CorsConfigurationSource corsConfigurationSource(
             @Value("${app.cors.origenes:http://localhost:5173,http://localhost:3000}") String[] origenes) {

@@ -11,7 +11,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-/** Reportes para el dashboard. Las boletas anuladas no cuentan como venta. */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -24,7 +23,7 @@ public class ReporteService {
 
     public ResumenVentasResponse resumen() {
         long cantidad = boletaRepo.countByEstadoNot(EstadoBoleta.ANULADA);
-        Long suma = boletaRepo.sumarTotalExcluyendo(EstadoBoleta.ANULADA); // null si no hay boletas
+        Long suma = boletaRepo.sumarTotalExcluyendo(EstadoBoleta.ANULADA);
         long total = suma == null ? 0 : suma;
         long ticketPromedio = cantidad == 0 ? 0 : Math.round((double) total / cantidad);
 

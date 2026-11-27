@@ -11,13 +11,6 @@ import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 
-/**
- * SOLO VALIDA tokens: los crea ms-usuarios. Este microservicio comparte con él la clave jwt.secret,
- * por eso puede comprobar la firma sin llamar a ms-usuarios en cada petición.
- *
- * <p>Los nombres de los datos del token (id, rol, tipo) deben coincidir con los que escribe el
- * JwtService de ms-usuarios.</p>
- */
 @Service
 public class JwtService {
 
@@ -34,10 +27,6 @@ public class JwtService {
         this.clave = Keys.hmacShaKeyFor(bytes);
     }
 
-    /**
-     * Devuelve quién es el dueño del token, SOLO si es un access token válido.
-     * Un refresh token, un token vencido, alterado o firmado con otra clave dan vacío: la petición queda anónima.
-     */
     public Optional<UsuarioAutenticado> autenticarAcceso(String token) {
         try {
             Claims claims = Jwts.parser().verifyWith(clave).build().parseSignedClaims(token).getPayload();

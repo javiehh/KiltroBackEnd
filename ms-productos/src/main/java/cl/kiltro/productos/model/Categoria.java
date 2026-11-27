@@ -12,7 +12,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/** Tabla CATEGORIA (ms-productos). */
 @Entity
 @Table(name = "categoria")
 @Getter
@@ -32,11 +31,9 @@ public class Categoria {
     @Column(length = 200)
     private String descripcion;
 
-    /** icono que dibuja el frontend*/
     @Column(length = 30)
     private String icono;
 
-    /** Color de fondo de la tarjeta */
     @Column(length = 7)
     private String tile;
 }

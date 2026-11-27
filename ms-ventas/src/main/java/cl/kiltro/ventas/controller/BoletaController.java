@@ -26,10 +26,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/**
- * El usuario que hace la petición sale SIEMPRE del token JWT (@AuthenticationPrincipal), nunca de un
- * parámetro que el cliente pueda escribir: así nadie puede comprar ni consultar a nombre de otra persona.
- */
 @RestController
 @RequestMapping("/api/v1/boletas")
 @RequiredArgsConstructor
@@ -49,7 +45,7 @@ public class BoletaController {
     @ApiResponse(responseCode = "503", description = "ms-productos no está disponible")
     public BoletaResponse comprar(@Valid @RequestBody CompraRequest req,
                                   @Parameter(hidden = true) @AuthenticationPrincipal UsuarioAutenticado actual) {
-        Long usuarioId = actual == null ? null : actual.id(); // null = compra sin cuenta
+        Long usuarioId = actual == null ? null : actual.id();
         return service.crearCompra(req, usuarioId);
     }
 

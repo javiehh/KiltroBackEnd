@@ -40,7 +40,7 @@ class StockServiceTest {
         List<StockItemResponse> r = service.descontar(List.of(new StockItemRequest(1L, 2)));
 
         assertThat(r).hasSize(1);
-        assertThat(r.get(0).precioUnitario()).isEqualTo(29742); // precio con 15% de descuento
+        assertThat(r.get(0).precioUnitario()).isEqualTo(29742);
         assertThat(r.get(0).cantidad()).isEqualTo(2);
         assertThat(p.getStock()).isEqualTo(22);
     }
@@ -91,6 +91,6 @@ class StockServiceTest {
     void reponer_productoYaEliminado_seIgnoraSinFallar() {
         when(productoRepo.buscarParaActualizar(99L)).thenReturn(Optional.empty());
 
-        service.reponer(List.of(new StockItemRequest(99L, 2))); // no lanza excepción
+        service.reponer(List.of(new StockItemRequest(99L, 2)));
     }
 }

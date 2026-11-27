@@ -24,7 +24,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-/** La base de datos está simulada; el BCrypt y los tokens JWT son los reales. */
 @ExtendWith(MockitoExtension.class)
 class AuthServiceTest {
 
@@ -46,8 +45,6 @@ class AuthServiceTest {
         javier = Usuario.builder().id(1L).run("111111111").nombre("Javier").apellidos("Herrera")
                 .correo("javier@gmail.com").password(encoder.encode("admin1")).rol(Rol.ADMIN).build();
     }
-
-    // ------------------------------------------------------------------ login
 
     @Test
     void login_conCredencialesCorrectas_entregaAccessYRefreshToken() {
@@ -76,10 +73,8 @@ class AuthServiceTest {
 
         assertThatThrownBy(() -> service.login(new LoginRequest("nadie@gmail.com", "admin1")))
                 .isInstanceOf(NoAutenticadoException.class)
-                .hasMessage("Correo o contraseña incorrectos"); // no revela si el correo existe
+                .hasMessage("Correo o contraseña incorrectos");
     }
-
-    // ------------------------------------------------------------------ registro
 
     @Test
     void registro_creaUnClienteEIniciaSuSesion() {
@@ -92,8 +87,6 @@ class AuthServiceTest {
         assertThat(r.usuario().rol()).isEqualTo(Rol.CLIENTE);
         assertThat(jwt.autenticarAcceso(r.accessToken())).isPresent();
     }
-
-    // ------------------------------------------------------------------ refresh
 
     @Test
     void refresh_conRefreshTokenValido_entregaTokensNuevos() {
@@ -108,7 +101,6 @@ class AuthServiceTest {
 
     @Test
     void refresh_conUnAccessToken_loRechaza() {
-        // un access token NO sirve para renovar la sesión
         String access = jwt.generarAccessToken(javier);
 
         assertThatThrownBy(() -> service.refresh(access))

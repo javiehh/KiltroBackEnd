@@ -3,24 +3,17 @@ package cl.kiltro.usuarios.service;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Reglas de formato del RUN y del correo. Son las mismas que valida el frontend (utils/validators.js):
- * si el frontend se salta una validación, el backend igual la rechaza.
- */
 public final class ValidadorUsuario {
 
-    /** Dominios de correo aceptados por el negocio (igual que DOMINIOS_PERMITIDOS del frontend). */
     public static final List<String> DOMINIOS_PERMITIDOS = List.of("gmail.com");
 
     private ValidadorUsuario() {
     }
 
-    /** Deja solo números y K en mayúscula: "12.345.678-k" pasa a "12345678K". Es como el frontend guarda el RUN. */
     public static String normalizarRun(String run) {
         return run == null ? null : run.trim().toUpperCase(Locale.ROOT).replaceAll("[^0-9K]", "");
     }
 
-    /** Valida largo (7 a 9) y dígito verificador (módulo 11) de un RUN ya normalizado. */
     public static boolean runValido(String run) {
         if (run == null || run.length() < 7 || run.length() > 9) {
             return false;

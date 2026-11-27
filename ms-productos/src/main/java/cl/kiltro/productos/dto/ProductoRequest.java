@@ -7,7 +7,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-/** Lo que el cliente ENVÍA para crear o editar un producto. */
 public record ProductoRequest(
         @Schema(example = "PER-004")
         @NotBlank(message = "El código es obligatorio")

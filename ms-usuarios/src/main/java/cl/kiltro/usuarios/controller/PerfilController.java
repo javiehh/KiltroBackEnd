@@ -19,10 +19,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Datos propios del usuario con sesión (cualquier rol). El id sale del TOKEN, nunca de la URL ni del cuerpo:
- * así nadie puede editar el perfil de otra persona.
- */
 @RestController
 @RequestMapping("/api/v1/perfil")
 @RequiredArgsConstructor

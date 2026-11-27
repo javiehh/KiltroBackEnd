@@ -24,7 +24,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-/** Los repositorios son simulados (mocks): se prueba solo la lógica del service, sin base de datos. */
 @ExtendWith(MockitoExtension.class)
 class ProductoServiceTest {
 
@@ -113,7 +112,7 @@ class ProductoServiceTest {
         Producto existente = Producto.builder().id(2L).codigo("PER-002").nombre("Correa").precio(12500)
                 .stock(15).stockCritico(3).media(hueso).categoria(perros()).build();
         when(productoRepo.findById(2L)).thenReturn(Optional.of(existente));
-        when(productoRepo.findByCodigoIgnoreCase("PER-002")).thenReturn(Optional.of(existente)); // es él mismo
+        when(productoRepo.findByCodigoIgnoreCase("PER-002")).thenReturn(Optional.of(existente));
         when(categoriaRepo.findById(1L)).thenReturn(Optional.of(perros()));
 
         ProductoResponse r = service.actualizar(2L, request("PER-002", 12500, null, 3, null));

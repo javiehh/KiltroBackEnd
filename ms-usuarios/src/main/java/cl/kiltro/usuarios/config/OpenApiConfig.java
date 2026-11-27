@@ -6,13 +6,6 @@ import io.swagger.v3.oas.annotations.info.Info;
 import io.swagger.v3.oas.annotations.security.SecurityScheme;
 import org.springframework.context.annotation.Configuration;
 
-/**
- * Datos que Swagger muestra en la parte superior de la documentación.
- * Se abre en: http://localhost:8081/swagger-ui.html
- *
- * <p>El @SecurityScheme crea el botón "Authorize": se pega el accessToken que devuelve /auth/login
- * y Swagger lo envía como "Authorization: Bearer ..." en las pruebas.</p>
- */
 @Configuration
 @OpenAPIDefinition(info = @Info(
         title = "Kiltro API - ms-usuarios",

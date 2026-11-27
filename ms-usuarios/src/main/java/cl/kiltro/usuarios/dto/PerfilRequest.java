@@ -9,7 +9,6 @@ import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
 
-/** Edición de los datos PROPIOS. No incluye RUN ni rol: nadie puede cambiarse su propio rol. */
 public record PerfilRequest(
         @Schema(example = "Ana")
         @NotBlank(message = "El nombre es obligatorio")

@@ -10,7 +10,7 @@ class ValidadorUsuarioTest {
     void runValido_aceptaRunConDigitoVerificadorCorrecto() {
         assertThat(ValidadorUsuario.runValido("123456785")).isTrue();
         assertThat(ValidadorUsuario.runValido("111111111")).isTrue();
-        assertThat(ValidadorUsuario.runValido("1000019K")).isTrue(); // dígito verificador K
+        assertThat(ValidadorUsuario.runValido("1000019K")).isTrue();
     }
 
     @Test
@@ -20,9 +20,9 @@ class ValidadorUsuarioTest {
 
     @Test
     void runValido_rechazaLargoFueraDeRangoOCaracteresRaros() {
-        assertThat(ValidadorUsuario.runValido("12345")).isFalse();       // muy corto
-        assertThat(ValidadorUsuario.runValido("1234567890")).isFalse();  // muy largo
-        assertThat(ValidadorUsuario.runValido("12A456785")).isFalse();   // letra en el cuerpo
+        assertThat(ValidadorUsuario.runValido("12345")).isFalse();
+        assertThat(ValidadorUsuario.runValido("1234567890")).isFalse();
+        assertThat(ValidadorUsuario.runValido("12A456785")).isFalse();
         assertThat(ValidadorUsuario.runValido(null)).isFalse();
     }
 

@@ -24,13 +24,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Compras y boletas.
- *
- * <p>Reglas: el precio SIEMPRE lo entrega ms-productos (nunca el frontend); si falta stock de
- * cualquier producto no se compra nada; al anular una boleta el stock vuelve al inventario;
- * una boleta anulada no se puede modificar.</p>
- */
 @Service
 @RequiredArgsConstructor
 public class BoletaService {
@@ -40,21 +33,9 @@ public class BoletaService {
     private final BoletaRepository boletaRepo;
     private final ProductosClient productosClient;
 
-    /**
-     * Registra una compra. Pasos:
-     * 1) pide a ms-productos descontar TODO el stock en una sola operación (devuelve nombre y precio);
-     * 2) guarda la boleta con sus detalles;
-     * 3) si el paso 2 falla, COMPENSA: devuelve el stock a ms-productos.
-     *
-     * <p>Este método NO es @Transactional a propósito: save() hace su propio commit, así un fallo al
-     * guardar se produce dentro del try y se puede compensar. (Con @Transactional el commit ocurriría
-     * al salir del método, cuando ya no se puede capturar.)</p>
-     *
-     * @param usuarioId id del usuario con sesión, o null si compra sin cuenta
-     */
     public BoletaResponse crearCompra(CompraRequest req, Long usuarioId) {
         List<ItemStock> pedido = agrupar(req.items());
-        List<ItemDescontado> descontados = productosClient.descontarStock(pedido); // 409 sin stock, 503 si está caído
+        List<ItemDescontado> descontados = productosClient.descontarStock(pedido);
 
         try {
             Boleta boleta = boletaRepo.save(construirBoleta(req, usuarioId, descontados));
@@ -70,7 +51,6 @@ public class BoletaService {
         return boletaRepo.findAllByOrderByFechaDescIdDesc().stream().map(BoletaResponse::from).toList();
     }
 
-    /** El personal de la tienda ve cualquier boleta; un cliente solo las suyas (las compras sin cuenta no son de nadie). */
     @Transactional(readOnly = true)
     public BoletaResponse obtener(Long id, UsuarioAutenticado actual) {
         Boleta b = boletaRepo.findById(id)
@@ -86,10 +66,6 @@ public class BoletaService {
         return boletaRepo.findByUsuarioIdOrderByFechaDescIdDesc(usuarioId).stream().map(BoletaResponse::from).toList();
     }
 
-    /**
-     * Cambia el estado. Si se anula, primero se devuelve el stock a ms-productos y recién después se
-     * guarda el nuevo estado: si ms-productos está caído (503), la boleta sigue como estaba.
-     */
     @Transactional
     public BoletaResponse cambiarEstado(Long id, EstadoBoleta nuevo) {
         Boleta b = boletaRepo.buscarParaActualizar(id)
@@ -103,12 +79,9 @@ public class BoletaService {
                     .toList());
         }
         b.setEstado(nuevo);
-        return BoletaResponse.from(b); // dentro de @Transactional los cambios se guardan solos
+        return BoletaResponse.from(b);
     }
 
-    // ------------------------------------------------------------------ auxiliares
-
-    /** Si el carrito trae el mismo producto dos veces, se suman: queda una sola línea por producto. */
     private static List<ItemStock> agrupar(List<CompraRequest.Item> items) {
         Map<Long, Integer> porProducto = new LinkedHashMap<>();
         items.forEach(i -> porProducto.merge(i.productoId(), i.cantidad(), Integer::sum));
@@ -135,11 +108,10 @@ public class BoletaService {
             b.agregarDetalle(detalle);
             total += detalle.getSubtotal();
         }
-        b.setTotal(total); // lo calcula el backend con los precios de ms-productos
+        b.setTotal(total);
         return b;
     }
 
-    /** Compensación: intenta devolver el stock; si tampoco se puede, queda registrado para corregirlo a mano. */
     private void devolverStock(List<ItemStock> pedido) {
         try {
             productosClient.reponerStock(pedido);

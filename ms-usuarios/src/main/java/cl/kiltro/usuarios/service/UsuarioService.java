@@ -18,15 +18,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.List;
 
-/**
- * Reglas de negocio de los usuarios:
- * - RUN válido (módulo 11) y único; no se puede cambiar una vez creado;
- * - correo único y de un dominio permitido;
- * - contraseña de 4 a 10 caracteres, guardada con BCrypt (nunca en texto plano);
- * - al editar, contraseña vacía = no se cambia;
- * - el registro público SIEMPRE crea un CLIENTE;
- * - nadie puede eliminar su propia cuenta ni cambiar su propio rol.
- */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -65,10 +56,9 @@ public class UsuarioService {
         if (req.password() != null && !req.password().isBlank()) {
             u.setPassword(encriptarObligatoria(req.password()));
         }
-        return UsuarioResponse.from(u); // dentro de @Transactional los cambios se guardan solos
+        return UsuarioResponse.from(u);
     }
 
-    /** Edición de los datos PROPIOS (pantalla "Mi perfil"): no permite cambiar el RUN ni el rol. */
     @Transactional
     public UsuarioResponse actualizarPerfil(Long id, PerfilRequest req) {
         Usuario u = buscar(id);
@@ -80,7 +70,6 @@ public class UsuarioService {
         return UsuarioResponse.from(u);
     }
 
-    /** idActual es el admin que hace la petición (sale de su token): nadie puede eliminar su propia cuenta. */
     @Transactional
     public void eliminar(Long id, Long idActual) {
         if (id.equals(idActual)) {
@@ -89,7 +78,6 @@ public class UsuarioService {
         repo.delete(buscar(id));
     }
 
-    /** Registro público: el rol SIEMPRE es CLIENTE, sin importar lo que envíe el frontend. */
     @Transactional
     public Usuario crearCliente(RegistroRequest req) {
         Usuario u = new Usuario();
@@ -105,9 +93,6 @@ public class UsuarioService {
                 .orElseThrow(() -> new RecursoNoEncontradoException("El usuario " + id + " no existe"));
     }
 
-    // ------------------------------------------------------------------ reglas
-
-    /** Valida y copia los datos comunes. Sirve para crear (u sin id) y para editar (u existente). */
     private void aplicarDatos(Usuario u, String run, String nombre, String apellidos, String correo,
                               String region, String comuna, String direccion, LocalDate fechaNacimiento) {
         String runNormalizado = ValidadorUsuario.normalizarRun(run);

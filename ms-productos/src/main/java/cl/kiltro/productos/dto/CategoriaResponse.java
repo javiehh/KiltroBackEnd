@@ -2,7 +2,6 @@ package cl.kiltro.productos.dto;
 
 import cl.kiltro.productos.model.Categoria;
 
-/** Lo que la API DEVUELVE. Nunca se devuelve la entidad directamente. */
 public record CategoriaResponse(Long id, String nombre, String descripcion, String icono, String tile,
                                 long cantidadProductos) {
 

@@ -19,9 +19,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Tabla BOLETA (ms-ventas).
- */
 @Entity
 @Table(name = "boleta")
 @Getter
@@ -40,11 +37,9 @@ public class Boleta {
     @Column(nullable = false, length = 20)
     private EstadoBoleta estado;
 
-    /** Total */
     @Column(nullable = false)
     private Integer total;
 
-    /** Id del usuario en ms-usuarios. */
     @Column(name = "usuario_id")
     private Long usuarioId;
 
@@ -72,7 +67,6 @@ public class Boleta {
     @Column(length = 300)
     private String indicaciones;
 
-    /**al guardar la boleta se guardan también sus detalles  */
     @OneToMany(mappedBy = "boleta", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("id ASC")
     private List<DetalleBoleta> detalles = new ArrayList<>();

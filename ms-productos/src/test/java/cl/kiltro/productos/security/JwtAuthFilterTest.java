@@ -48,7 +48,7 @@ class JwtAuthFilterTest {
         }
         MockFilterChain cadena = new MockFilterChain();
         filtro.doFilter(request, new MockHttpServletResponse(), cadena);
-        assertThat(cadena.getRequest()).isNotNull(); // el filtro nunca corta la petición: siempre continúa
+        assertThat(cadena.getRequest()).isNotNull();
         return SecurityContextHolder.getContext().getAuthentication();
     }
 

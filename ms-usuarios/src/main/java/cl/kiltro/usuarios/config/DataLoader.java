@@ -11,11 +11,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Cuentas de demostración, una por rol (las mismas del frontend). Se ejecuta al iniciar y SOLO si la
- * tabla usuario está vacía. Las contraseñas se guardan con BCrypt, nunca en texto plano.
- * Son datos de demostración: en un sistema real se cambian o se eliminan.
- */
 @Component
 @RequiredArgsConstructor
 public class DataLoader implements CommandLineRunner {

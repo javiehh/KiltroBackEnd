@@ -28,7 +28,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-/** El repositorio es simulado, pero el encriptador es el BCrypt real: así se comprueba el hash de verdad. */
 @ExtendWith(MockitoExtension.class)
 class UsuarioServiceTest {
 
@@ -53,8 +52,6 @@ class UsuarioServiceTest {
                 "Región Metropolitana de Santiago", "Ñuñoa", "Av. Siempre Viva 123", null);
     }
 
-    // ------------------------------------------------------------------ registro público
-
     @Test
     void crearCliente_encriptaLaPasswordYAsignaRolCliente() {
         when(repo.findByRun("218765432")).thenReturn(Optional.empty());
@@ -64,7 +61,7 @@ class UsuarioServiceTest {
         Usuario u = service.crearCliente(registro("218765432", "ana@gmail.com", "ana123"));
 
         assertThat(u.getRol()).isEqualTo(Rol.CLIENTE);
-        assertThat(u.getPassword()).isNotEqualTo("ana123").startsWith("$2"); // hash BCrypt
+        assertThat(u.getPassword()).isNotEqualTo("ana123").startsWith("$2");
         assertThat(encoder.matches("ana123", u.getPassword())).isTrue();
         assertThat(u.getRun()).isEqualTo("218765432");
     }
@@ -119,8 +116,6 @@ class UsuarioServiceTest {
         verify(repo, never()).save(any());
     }
 
-    // ------------------------------------------------------------------ CRUD del admin
-
     @Test
     void crear_sinPassword_lanzaDatosInvalidos() {
         when(repo.findByRun("111111111")).thenReturn(Optional.empty());
@@ -136,7 +131,7 @@ class UsuarioServiceTest {
         Usuario existente = Usuario.builder().id(1L).run("111111111").correo("javier@gmail.com")
                 .password("HASH-ANTERIOR").rol(Rol.ADMIN).build();
         when(repo.findById(1L)).thenReturn(Optional.of(existente));
-        when(repo.findByRun("111111111")).thenReturn(Optional.of(existente)); // es él mismo
+        when(repo.findByRun("111111111")).thenReturn(Optional.of(existente));
         when(repo.findByCorreoIgnoreCase("javier@gmail.com")).thenReturn(Optional.of(existente));
 
         UsuarioResponse r = service.actualizar(1L, admin("111111111", null));
@@ -194,8 +189,6 @@ class UsuarioServiceTest {
 
         verify(repo).delete(otro);
     }
-
-    // ------------------------------------------------------------------ perfil propio
 
     private PerfilRequest perfil(String correo, String password) {
         return new PerfilRequest("Pedro", "Pérez", correo, password,

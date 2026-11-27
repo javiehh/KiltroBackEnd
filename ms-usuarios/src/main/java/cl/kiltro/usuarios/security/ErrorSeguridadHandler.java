@@ -11,13 +11,6 @@ import org.springframework.stereotype.Component;
 import java.io.IOException;
 import java.time.LocalDateTime;
 
-/**
- * Responde los errores de seguridad con el MISMO formato JSON que el resto de la API (ApiError).
- * Estos errores ocurren en el filtro de seguridad, antes de llegar a los controllers, así que
- * @RestControllerAdvice no los alcanza.
- *
- * 401 = no se sabe quién eres (sin token, vencido o inválido). 403 = sabemos quién eres, pero tu rol no alcanza.
- */
 @Component
 public class ErrorSeguridadHandler implements AuthenticationEntryPoint, AccessDeniedHandler {
 
@@ -37,7 +30,6 @@ public class ErrorSeguridadHandler implements AuthenticationEntryPoint, AccessDe
         response.setStatus(status);
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
-        // los mensajes son fijos (no incluyen datos del usuario), por eso es seguro armar el JSON a mano
         response.getWriter().write("{\"status\":" + status + ",\"mensaje\":\"" + mensaje
                 + "\",\"errores\":null,\"fecha\":\"" + LocalDateTime.now() + "\"}");
     }

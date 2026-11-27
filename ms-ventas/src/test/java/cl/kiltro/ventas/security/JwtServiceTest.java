@@ -11,10 +11,6 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * Los tokens se fabrican aquí con la misma clave y los mismos nombres de datos (id, rol, tipo) que usa
- * ms-usuarios: si alguien cambiara esos nombres en un microservicio, estas pruebas lo detectarían.
- */
 class JwtServiceTest {
 
     private static final String SECRETO = "0123456789abcdef0123456789abcdef0123456789abcdef";

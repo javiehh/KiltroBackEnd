@@ -19,7 +19,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/** Endpoints INTERNOS: los llama ms-ventas, no el navegador. Exigen el encabezado X-Internal-Key. */
 @RestController
 @RequestMapping("/api/v1/productos/stock")
 @RequiredArgsConstructor

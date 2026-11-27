@@ -14,14 +14,12 @@ import java.util.Optional;
 
 public interface BoletaRepository extends JpaRepository<Boleta, Long> {
 
-    // @EntityGraph trae los detalles en la misma consulta (evita una consulta extra por cada boleta)
     @EntityGraph(attributePaths = "detalles")
     List<Boleta> findAllByOrderByFechaDescIdDesc();
 
     @EntityGraph(attributePaths = "detalles")
     List<Boleta> findByUsuarioIdOrderByFechaDescIdDesc(Long usuarioId);
 
-    /** Bloquea la boleta mientras dura la transacción: dos "anular" simultáneos no devuelven el stock dos veces. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT b FROM Boleta b WHERE b.id = :id")
     Optional<Boleta> buscarParaActualizar(@Param("id") Long id);

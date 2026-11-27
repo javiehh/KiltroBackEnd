@@ -13,17 +13,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-/**
- * Reglas de negocio de las categorías:
- * - el nombre es único (sin distinguir mayúsculas);
- * - no se puede eliminar una categoría que todavía tiene productos.
- */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class CategoriaService {
 
-    // Mismos valores por defecto que usa el frontend
     private static final String ICONO_POR_DEFECTO = "huellas";
     private static final String TILE_POR_DEFECTO = "#D9A441";
 
@@ -73,7 +67,6 @@ public class CategoriaService {
                 .orElseThrow(() -> new RecursoNoEncontradoException("La categoría " + id + " no existe"));
     }
 
-    /** idActual es null al crear; al editar se excluye a sí misma para que pueda conservar su nombre. */
     private void validarNombreUnico(String nombre, Long idActual) {
         categoriaRepo.findByNombreIgnoreCase(nombre.trim())
                 .filter(otra -> !otra.getId().equals(idActual))

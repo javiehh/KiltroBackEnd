@@ -5,7 +5,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-/** Lo que el cliente ENVÍA para crear o editar una categoría. Las validaciones corren con @Valid en el controller. */
 public record CategoriaRequest(
         @Schema(example = "Perros")
         @NotBlank(message = "El nombre es obligatorio")
